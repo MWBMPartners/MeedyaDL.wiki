@@ -7,7 +7,10 @@
   - [Version Naming](Pre-Release-Builds#version-naming-convention)
   - [Installing](Pre-Release-Builds#installing-a-pre-release)
   - [Rolling Back](Pre-Release-Builds#rolling-back-to-stable)
-  - [Troubleshooting](Pre-Release-Builds#troubleshooting)
+- [Troubleshooting](Troubleshooting)
+  - [Downloads](Troubleshooting#downloads)
+  - [Wrapper](Troubleshooting#wrapper)
+  - [Dependencies](Troubleshooting#dependencies)
 
 ---
 

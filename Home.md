@@ -6,6 +6,7 @@ MeedyaDL is a multiplatform media downloader desktop application built with Taur
 
 | Topic | Description |
 | --- | --- |
+| [Troubleshooting](Troubleshooting) | Common issues with downloads, wrapper, and dependencies |
 | [Pre-Release Builds](Pre-Release-Builds) | How to trigger, install, and test pre-release versions |
 | [Build Platforms](Pre-Release-Builds#build-platforms) | Supported platforms and architectures |
 | [Version Naming](Pre-Release-Builds#version-naming-convention) | Alpha, Beta, RC naming scheme |
