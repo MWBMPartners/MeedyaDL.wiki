@@ -10,6 +10,7 @@
 - [Troubleshooting](Troubleshooting)
   - [Downloads](Troubleshooting#downloads)
   - [Wrapper](Troubleshooting#wrapper)
+  - [Error Reporting](Troubleshooting#error-reporting)
   - [Dependencies](Troubleshooting#dependencies)
 
 ---

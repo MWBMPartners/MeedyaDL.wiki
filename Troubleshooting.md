@@ -81,6 +81,28 @@ For Docker, verify port mapping: `docker port <container>` — should show `3002
 
 Click **Test Connection** in Settings > Advanced. You should see "Connected (Xms)".
 
+## Error Reporting
+
+### Viewing the Activity Log
+
+The **Activity Log** (accessible from the Queue page) shows real-time diagnostic messages including:
+
+- Which audio format priority chain GAMDL is using (e.g., "Using GAMDL native format priority: atmos → alac → aac")
+- Fallback attempts when a format is unavailable ("Format not available — retrying with: alac")
+- Network retry status
+- Post-download enrichment progress (Enhanced LRC, artwork, AcousticID, ReplayGain)
+
+### Reporting errors to the developer
+
+When a download fails after exhausting all format fallbacks and retries, MeedyaDL automatically saves an **error report**. You can view and submit these reports in **Settings > Advanced > Error Reporting**:
+
+1. Click **Report** next to the error
+2. Review the information that will be shared (no personal data, download history, or account info is included)
+3. Click **Open GitHub Issue** — a pre-filled issue opens in your browser
+4. Add any additional context and submit
+
+Error reports include: error message, error category, app version, OS/architecture, and GAMDL version. A GitHub account is required to submit.
+
 ## Dependencies
 
 ### Setup wizard shows tools as "missing"
