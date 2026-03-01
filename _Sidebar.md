@@ -1,6 +1,14 @@
 ### MeedyaDL Wiki
 
 - [Home](Home)
+- [Features Guide](Features)
+  - [Companion Downloads](Features#companion-downloads)
+  - [Quality & Fallback](Features#quality--fallback-chain)
+  - [Template Builder](Features#template-builder)
+  - [Enhanced Lyrics](Features#enhanced-lyrics-word-by-word-sync)
+  - [Metadata Enrichment](Features#metadata-enrichment)
+  - [Queue Management](Features#queue-management)
+  - [Crash Reporting](Features#crash-reporting)
 - [Pre-Release Builds](Pre-Release-Builds)
   - [Build Platforms](Pre-Release-Builds#build-platforms)
   - [How to Trigger](Pre-Release-Builds#how-to-trigger-a-pre-release-build)

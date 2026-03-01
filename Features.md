@@ -1,0 +1,143 @@
+# Features Guide
+
+Comprehensive guide to MeedyaDL's features. For troubleshooting, see [Troubleshooting](Troubleshooting).
+
+---
+
+## Companion Downloads
+
+MeedyaDL can automatically download additional format versions alongside your primary audio download. This is configured in **Settings > Quality > Companion Downloads**.
+
+### Audio Codec Companions
+
+Six companion modes are available:
+
+| Mode | Behaviour |
+|------|-----------|
+| **Disabled** | No companions. Only the primary format is downloaded. |
+| **Atmos → Lossless** (default) | When downloading Dolby Atmos, also downloads ALAC (lossless). |
+| **Atmos → Lossless + Lossy** | Atmos → ALAC + AAC; ALAC → AAC. Maximum compatibility. |
+| **Specialist → Lossy** | Atmos or ALAC → AAC companion for universal playback. |
+| **Atmos → All Formats** | Atmos → AC3 (Dolby Digital) + ALAC + AAC. 4 files per track. |
+| **Custom** | Pick exactly which codecs to download via multi-select checkboxes. |
+
+**File naming:** Specialist formats get a suffix (e.g., `[Dolby Atmos]`, `[Lossless]`, `[Dolby Digital]`). The most universally compatible companion uses a clean filename.
+
+### Music Video Companions
+
+When enabled, MeedyaDL automatically downloads the music video for each track (if one exists on Apple Music) alongside the audio files.
+
+**Requirements:**
+- MusicKit credentials must be configured in **Settings > Cover Art > Animated Artwork** (Team ID, Key ID, private key)
+- Enable the toggle in **Settings > Quality > Video Quality > Music Video Companions**
+
+**How it works:**
+1. After audio download completes, the app queries the Apple Music API for each track's music video relationship
+2. Tracks with music videos get a companion GAMDL download using your video quality settings
+3. Duplicate music videos (same video linked from multiple tracks) are automatically deduplicated
+4. Results are logged in the Activity Log
+
+---
+
+## Quality & Fallback Chain
+
+### Audio Fallback
+
+When the preferred audio codec is unavailable, MeedyaDL automatically tries the next codec in the fallback chain:
+
+> ALAC → Atmos → AC3 → AAC Binaural → AAC → AAC Legacy
+
+For GAMDL >= 2.9.1, the native `--song-codec-priority` flag passes the entire chain in one process. If that fails, MeedyaDL retries each codec individually as a safety net.
+
+### Video Quality
+
+Configure in **Settings > Quality > Video Quality**:
+- **Resolution:** 2160p (4K) → 240p, with automatic fallback to the next lower resolution
+- **Codec Priority:** H.265 (HEVC) and H.264 (AVC), reorderable
+- **Remux Format:** M4V, MP4, or MKV container
+
+### Artist Auto-Select
+
+When downloading from an artist URL, select which content types to include via multi-select checkboxes in **Settings > Quality**:
+- Main Albums, Compilation Albums, Live Albums, Singles & EPs, All Albums, Top Songs, Music Videos
+
+MeedyaDL creates a separate queue item for each selected content type.
+
+---
+
+## Template Builder
+
+The Settings > Templates tab uses a visual chip/pill builder for creating file and folder naming templates. Instead of typing GAMDL format strings manually, you can:
+
+- **Click `+`** to add variables (Artist, Album, Track #, etc.) or separators (/, -, space)
+- **Click `×`** on any chip to remove it
+- **Toggle "Edit Raw"** for direct text editing (power users)
+- **See a live preview** with sample metadata below the template
+
+Available template variables: `{artist}`, `{album_artist}`, `{album}`, `{title}`, `{track:02d}`, `{disc}`, `{year}`, `{genre}`, `{playlist_artist}`, `{playlist_title}`.
+
+---
+
+## Enhanced Lyrics (Word-by-Word Sync)
+
+When Enhanced LRC is enabled (default: on), MeedyaDL converts Apple Music's TTML lyrics to Enhanced LRC format with word-level synchronized timestamps.
+
+**How it works:**
+1. GAMDL downloads TTML lyrics (forced as primary format when enhanced LRC is enabled)
+2. MeedyaDL parses the TTML XML, extracting `<span>` word timestamps
+3. Generates Enhanced LRC with inline `<mm:ss.xx>` word timing
+4. Saves as `.lrc` sidecar file AND embeds in the M4A/M4V metadata
+
+Songs without word-level timing gracefully fall back to standard line-level LRC.
+
+---
+
+## Metadata Enrichment
+
+After each download, a 6-stage enrichment pipeline runs automatically:
+
+1. **Codec & source tags** — codec-specific tags (isLossless, SpatialType), source store, channel configuration via FFmpeg
+2. **Enhanced LRC** — TTML to word-by-word LRC conversion (opt-in, default on)
+3. **Animated artwork** — Motion cover art download via MusicKit API (opt-in)
+4. **AcoustID fingerprinting** — Audio fingerprint lookup via acoustid.org (opt-in). API key is embedded in release builds; users can override with their own key.
+5. **ReplayGain analysis** — EBU R128 loudness analysis via FFmpeg (opt-in)
+6. **Music video companions** — Apple Music API music video lookup and download (opt-in, requires MusicKit)
+
+---
+
+## Queue Management
+
+### Persistence
+The download queue is saved to `queue.json` after every change. On restart:
+- Active/queued items are restored and resumed
+- Failed items are restored in Error state (not auto-retried) for manual review
+- Completed/cancelled items are cleared
+
+### Export & Import
+- **Export:** File > Export Queue saves to a `.meedyadl` file via native save dialog
+- **Import:** File > Import Queue loads from a `.meedyadl` file, re-enqueues with local settings
+
+### Pre-Download Checks
+Before each download, two checks run:
+1. **Internet connectivity** — HTTP GET to apple.com. If offline, item is queued but auto-start is skipped
+2. **Cookie validation** — Checks if cookies are valid/present. Blocks download if expired (skipped for wrapper users)
+
+---
+
+## Crash Reporting
+
+### Local Reports
+- **Rust panics** → JSON crash reports in `{app_data_dir}/crashes/`
+- **Frontend errors** → Persisted via `log_frontend_error` IPC command
+- **Download errors** → Terminal failures saved as error reports (network errors excluded)
+- Reports older than 30 days auto-cleaned on startup
+
+### Logging
+- Dual output: stderr + daily-rotating log file in `{app_data_dir}/logs/`
+- Uses `tracing` ecosystem with `log` compatibility
+
+### Reporting to GitHub
+Settings > Advanced > Error Reporting lets you submit error reports to GitHub Issues with a pre-filled issue form (privacy preview before submission).
+
+### Sentry (Optional)
+Opt-in telemetry via Settings > Advanced > Sentry toggle (default: off).

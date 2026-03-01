@@ -15,6 +15,41 @@ If fallback isn't working:
 2. Check the **Fallback** tab to verify the codec order
 3. Ensure you're running **GAMDL 2.9.1 or later** — the setup wizard installs this automatically
 
+### "Download queued — will start when internet is available" warning
+
+**Symptom:** A warning toast notification appears when clicking "Add to Queue", saying the download will start when internet is available.
+
+**Explanation:** MeedyaDL performs a multi-provider internet connectivity check before every download:
+1. **General internet** — tries Cloudflare (`1.1.1.1`) then Google (`google.com`)
+2. **Apple Music API** — tries `amp-api.music.apple.com` (the actual endpoint GAMDL uses)
+
+This two-tier approach distinguishes between "no internet" and "internet works but Apple's API is unreachable".
+
+When offline, your download is still added to the queue but won't start processing until connectivity returns. The next online download will trigger the queue to process all waiting items.
+
+If you see this warning:
+1. Verify your network connection (open any website in a browser)
+2. If you're behind a proxy or firewall, ensure Cloudflare/Google and `amp-api.music.apple.com` are reachable
+3. Once online, add another download or click "Start Queue" on the Queue page to process waiting items
+
+Note: Downloads that fail due to network issues do **not** generate error reports, since the root cause is connectivity rather than an app bug.
+
+### "Output directory is not writable" error
+
+**Symptom:** An error toast appears when clicking "Add to Queue", saying the output directory is not accessible or writable.
+
+**Explanation:** MeedyaDL probes the output directory (with a 5-second timeout) before queueing a download. This catches common issues early:
+- **Disconnected cloud mount** (e.g., CloudMounter, rclone) — the path exists but the mount is offline, causing a timeout
+- **Full disk** — no space left to write files
+- **Permission denied** — the directory requires elevated permissions
+- **Read-only filesystem** — the mount or partition is read-only
+
+**Solution:**
+1. Check that your output directory is accessible (open it in Finder/Explorer)
+2. If using cloud storage (CloudMounter, rclone, SSHFS), verify the mount is connected
+3. Check available disk space
+4. Try changing the output path in **Settings > General > Output Directory**
+
 ### Cookies expired while the app was open
 
 **Symptom:** Downloads fail after the app has been open for a while, even though cookies were valid at startup.
@@ -80,6 +115,20 @@ For Docker, verify port mapping: `docker port <container>` — should show `3002
 #### Step 6 — Verify in MeedyaDL
 
 Click **Test Connection** in Settings > Advanced. You should see "Connected (Xms)".
+
+### Wrapper notifications
+
+Wrapper warning notifications are **deduplicated** — only one wrapper warning appears at a time, even across multiple download attempts. When the wrapper becomes reachable again on a subsequent download, the warning auto-dismisses.
+
+### Auto-retry without Wrapper
+
+If wrapper downloads fail frequently, you can enable **Auto-Retry without Wrapper** in **Settings > Advanced > Wrapper** (only visible when Use Wrapper is enabled). When enabled:
+
+1. A wrapper download fails terminally (all retries exhausted)
+2. MeedyaDL automatically re-queues the item with wrapper disabled
+3. The download retries with cookie-based authentication — no manual intervention needed
+
+Without this setting, failed wrapper downloads show a **"Retry without Wrapper"** button on the queue item for manual retry.
 
 ## Error Reporting
 
