@@ -90,18 +90,32 @@ When Enhanced LRC is enabled (default: on), MeedyaDL converts Apple Music's TTML
 
 Songs without word-level timing gracefully fall back to standard line-level LRC.
 
+**Companion formats:** When Enhanced LRC is enabled, you can still select LRC and SRT as companion formats. TTML is locked as primary, but companions download alongside for maximum compatibility.
+
+### Lyrics Format Fallback
+
+When the **Lyrics Format Fallback** toggle is enabled (default: on), MeedyaDL automatically retries with alternative formats if the primary lyrics format doesn't produce sidecar files for all tracks:
+
+- **Audio** (.m4a): TTML → LRC → SRT
+- **Video** (.m4v/.mp4): TTML → SRT → LRC
+
+Each fallback uses `--synced-lyrics-only` to avoid re-downloading media.
+
 ---
 
 ## Metadata Enrichment
 
-After each download, a 6-stage enrichment pipeline runs automatically:
+After each download, a 7-stage enrichment pipeline runs automatically:
 
 1. **Codec & source tags** — codec-specific tags (isLossless, SpatialType), source store, channel configuration via FFmpeg
 2. **Enhanced LRC** — TTML to word-by-word LRC conversion (opt-in, default on)
-3. **Animated artwork** — Motion cover art download via MusicKit API (opt-in)
-4. **AcoustID fingerprinting** — Audio fingerprint lookup via acoustid.org (opt-in). API key is embedded in release builds; users can override with their own key.
-5. **ReplayGain analysis** — EBU R128 loudness analysis via FFmpeg (opt-in)
-6. **Music video companions** — Apple Music API music video lookup and download (opt-in, requires MusicKit)
+3. **Lyrics format fallback** — retries with LRC/SRT if TTML didn't cover all tracks (opt-in, default on)
+4. **Animated artwork** — Motion cover art download via MusicKit API (opt-in)
+5. **AcoustID fingerprinting** — Audio fingerprint lookup via acoustid.org (opt-in). API key is embedded in release builds; users can override with their own key.
+6. **ReplayGain analysis** — EBU R128 loudness analysis via FFmpeg (opt-in)
+7. **Music video companions** — Apple Music API music video lookup and download (opt-in, requires MusicKit)
+
+All enrichment steps use `spawn_blocking` for file I/O and `yield_now` between steps to prevent UI freezes on slow filesystems (FUSE mounts, cloud storage).
 
 ---
 
