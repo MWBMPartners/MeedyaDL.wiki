@@ -136,7 +136,7 @@ Also discovers cross-platform URLs (YouTube, Spotify, Deezer, Tidal, SoundCloud,
 
 After each download, a 12-stage enrichment pipeline runs automatically:
 
-1. **Codec & source tags** + Apple Music API metadata (always-on)
+1. **Codec & source tags** + Apple Music API metadata (always-on) — 30+ freeform atoms per file including ISRC, UPC, genre, advisory, artist IDs, record label, copyright, release dates, Apple Digital Master, composer, editorial notes, duration, and more. Written in dual namespaces (`com.apple.iTunes` + `MeedyaMeta`) with industry-standard names (`LABEL`, `COPYRIGHT`, `COMPILATION`, `TOTALTRACKS`). Tag definitions driven by `tags.toml` — adding new tags requires only editing the TOML file.
 2. **Enhanced LRC** — TTML to word-by-word LRC conversion (opt-in, default on)
 2b. **Lyrics format fallback** — retries with LRC/SRT if TTML didn't cover all tracks (opt-in, default on)
 2c. **WebVTT generation** — converts TTML/SRT/LRC to .vtt (opt-in)
