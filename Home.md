@@ -2,6 +2,8 @@
 
 MeedyaDL is a multiplatform media downloader desktop application built with Tauri 2.0, React, and TypeScript. Currently supports Apple Music via GAMDL, with planned support for Spotify, YouTube, and BBC iPlayer.
 
+> **Note:** The most up-to-date documentation is the **in-app Help system** (accessible from the sidebar). This Wiki provides supplementary information. If you find discrepancies, the in-app help is the authoritative source.
+
 ## Quick Links
 
 | Topic | Description |

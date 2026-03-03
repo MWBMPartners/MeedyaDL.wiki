@@ -103,17 +103,51 @@ Each fallback uses `--synced-lyrics-only` to avoid re-downloading media.
 
 ---
 
+## Subtitle Formats
+
+MeedyaDL can generate multiple subtitle/caption formats from the TTML source downloaded from Apple Music. Configure in **Settings > Lyrics**.
+
+| Format | Source | Styling | Setting | Default |
+|--------|--------|---------|---------|---------|
+| **Enhanced LRC** | TTML | Word-by-word sync timestamps | `enhanced_lrc` | On |
+| **WebVTT (.vtt)** | TTML/SRT/LRC | Plain text | `generate_webvtt` | Off |
+| **Rich SRT (.srt)** | TTML/WebVTT | Bold, italic, underline, colours | `generate_rich_srt` | On |
+| **ASS (.ass)** | TTML/WebVTT | Full styling + positioning + colours (BGR) | `generate_ass` | Off |
+| **Subtitle embedding** | SRT/WebVTT | Freeform atoms in MP4 container | `embed_subtitles` | Off |
+
+Rich SRT and ASS both support dual-source priority: TTML first (richest), then WebVTT. This enables future services (YouTube, BBC iPlayer) that provide WebVTT to produce styled output.
+
+---
+
+## MusicBrainz Video Discovery
+
+When enabled (Settings > Quality), MeedyaDL uses the MusicBrainz database to discover music videos as a fallback when the Apple Music API returns no results. No credentials required.
+
+**3-tier priority chain:**
+1. Apple Music URL search in MusicBrainz external links (highest fidelity)
+2. ISRC code search (standard recording identifier)
+3. AcoustID recording ID direct lookup (from fingerprinting)
+
+Also discovers cross-platform URLs (YouTube, Spotify, Deezer, Tidal, SoundCloud, Bandcamp) for future multi-service support.
+
+---
+
 ## Metadata Enrichment
 
-After each download, a 7-stage enrichment pipeline runs automatically:
+After each download, a 12-stage enrichment pipeline runs automatically:
 
-1. **Codec & source tags** — codec-specific tags (isLossless, SpatialType), source store, channel configuration via FFmpeg
+1. **Codec & source tags** + Apple Music API metadata (always-on)
 2. **Enhanced LRC** — TTML to word-by-word LRC conversion (opt-in, default on)
-3. **Lyrics format fallback** — retries with LRC/SRT if TTML didn't cover all tracks (opt-in, default on)
-4. **Animated artwork** — Motion cover art download via MusicKit API (opt-in)
-5. **AcoustID fingerprinting** — Audio fingerprint lookup via acoustid.org (opt-in). API key is embedded in release builds; users can override with their own key.
-6. **ReplayGain analysis** — EBU R128 loudness analysis via FFmpeg (opt-in)
-7. **Music video companions** — Apple Music API music video lookup and download (opt-in, requires MusicKit)
+2b. **Lyrics format fallback** — retries with LRC/SRT if TTML didn't cover all tracks (opt-in, default on)
+2c. **WebVTT generation** — converts TTML/SRT/LRC to .vtt (opt-in)
+2d. **Rich SRT generation** — TTML/WebVTT to styled SRT (opt-in, default on)
+2e. **Subtitle embedding** — embeds SRT/WebVTT in MP4 containers (opt-in)
+2f. **ASS generation** — TTML/WebVTT to styled ASS with colours and positioning (opt-in)
+3. **Animated artwork** — Motion cover art download via MusicKit API (opt-in)
+4. **AcoustID fingerprinting** — Audio fingerprint + MusicBrainz recording ID extraction (opt-in)
+5. **ReplayGain analysis** — EBU R128 loudness analysis via FFmpeg (opt-in)
+6. **Music video companions** — Apple Music API music video lookup and download (opt-in, requires MusicKit)
+6b. **MusicBrainz video discovery** — 3-tier fallback when Apple Music API has no results (opt-in)
 
 All enrichment steps use `spawn_blocking` for file I/O and `yield_now` between steps to prevent UI freezes on slow filesystems (FUSE mounts, cloud storage).
 
