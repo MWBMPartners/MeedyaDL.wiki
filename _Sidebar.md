@@ -17,6 +17,11 @@
   - [Version Naming](Pre-Release-Builds#version-naming-convention)
   - [Installing](Pre-Release-Builds#installing-a-pre-release)
   - [Rolling Back](Pre-Release-Builds#rolling-back-to-stable)
+- **Wrapper Setup Guides**
+  - [macOS (Apple Silicon)](Wrapper-Setup-macOS)
+  - [Windows](Wrapper-Setup-Windows)
+  - [Linux / Raspberry Pi](Wrapper-Setup-Linux)
+  - [Native (No Docker)](Wrapper-Setup-Native)
 - [Troubleshooting](Troubleshooting)
   - [Downloads](Troubleshooting#downloads)
   - [Wrapper](Troubleshooting#wrapper)
