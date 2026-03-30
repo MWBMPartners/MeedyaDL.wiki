@@ -23,6 +23,8 @@ Six companion modes are available:
 
 **File naming:** Specialist formats get a suffix (e.g., `[Dolby Atmos]`, `[Lossless]`, `[Dolby Digital]`). The most universally compatible companion uses a clean filename.
 
+**Progress tracking:** Companion downloads stream their output in real time to the Activity Log and progress bar. The queue-level bar advances after the primary download completes (partial credit), while the per-item bar shows companion speed/ETA. Processing labels show the current activity (e.g., "Companion: ALAC 14/28").
+
 ### Music Video Companions
 
 When enabled, MeedyaDL automatically downloads the music video for each track (if one exists on Apple Music) alongside the audio files.
@@ -36,6 +38,8 @@ When enabled, MeedyaDL automatically downloads the music video for each track (i
 2. Tracks with music videos get a companion GAMDL download using your video quality settings
 3. Duplicate music videos (same video linked from multiple tracks) are automatically deduplicated
 4. Results are logged in the Activity Log
+
+**Progress visibility:** Companion downloads stream their progress in real time — the global progress bar shows speed, ETA, and percentage during companion downloads. The queue item stays in "Processing" state until all companions and enrichment finish. Desktop notifications are deferred until all background work is complete.
 
 ---
 
