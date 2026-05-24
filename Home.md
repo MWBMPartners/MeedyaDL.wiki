@@ -8,11 +8,12 @@ MeedyaDL is a multiplatform media downloader desktop application built with Taur
 
 | Topic | Description |
 | --- | --- |
+| [Features Guide](Features) | Companion downloads, fallback chains, enrichment pipeline, queue management |
 | [Troubleshooting](Troubleshooting) | Common issues with downloads, wrapper, and dependencies |
-| [Pre-Release Builds](Pre-Release-Builds) | How to trigger, install, and test pre-release versions |
-| [Build Platforms](Pre-Release-Builds#build-platforms) | Supported platforms and architectures |
-| [Version Naming](Pre-Release-Builds#version-naming-convention) | Alpha, Beta, RC naming scheme |
-| [Rollback to Stable](Pre-Release-Builds#rolling-back-to-stable) | How to return to a stable release from a pre-release |
+| [Pre-Release Builds](Pre-Release-Builds) | 7-channel pipeline (Stable / RC / Beta / Alpha / Monthly / Weekly / Nightly) |
+| [Channel Overview](Pre-Release-Builds#channel-overview) | What each channel is, how they're triggered, what tag suffix to expect |
+| [Installing a Pre-Release](Pre-Release-Builds#installing-a-pre-release) | How to switch your update channel from the in-app updater |
+| [Rolling Back to Stable](Pre-Release-Builds#rolling-back-to-stable) | Returning to a stable release from a pre-release |
 
 ## For Developers
 
