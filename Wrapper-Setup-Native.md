@@ -6,7 +6,9 @@
 
 ## Overview
 
-[Wrapper](https://github.com/WorldObservationLog/wrapper) is a tool that enables downloading Apple Music songs in lossless codecs (ALAC, etc.) without API limitations. It runs as a local server that [MeedyaDL](https://github.com/MWBMPartners/MeedyaDL) / gamdl connects to.
+[Wrapper](https://github.com/WorldObservationLog/wrapper) is an optional extra program that lets MeedyaDL sign in to Apple Music without your cookies file, and gives access to lossless (ALAC) downloads. **Most people do not need it.** It runs as a local server that [MeedyaDL](https://github.com/MWBMPartners/MeedyaDL) connects to.
+
+> **Which wrapper?** This guide covers the original wrapper, used with GAMDL 3.0 to 3.5. With GAMDL 3.6 or newer, MeedyaDL uses the newer [wrapper-v2](https://github.com/glomatico/wrapper-v2), which has its own instructions. The in-app Help page **Wrapper Authentication** explains which fields apply to your version.
 
 This guide covers installing Wrapper directly on Linux without Docker. This is the simplest and fastest method for supported platforms.
 
@@ -63,7 +65,7 @@ cd ~/wrapper
 1. Wrapper connects to Apple's authentication servers
 2. You'll see `[+] logging in...` followed by dialog handler messages
 3. If 2FA is enabled, proceed to the next section
-4. If login succeeds without 2FA, you'll see the token and listening messages
+4. If login succeeds without 2FA, you will see the "listening" messages
 
 ### Handling Two-Factor Authentication (2FA)
 
@@ -87,13 +89,12 @@ Replace `YOUR_CODE` with the 6-digit verification code sent to your Apple device
 ```
 [+] account info cached successfully
 [+] StoreFront ID: 143444-2,31
-[+] Music-Token: AozLzN1LkWGJps...
 [!] listening m3u8 request on 0.0.0.0:20020
 [!] listening 0.0.0.0:10020
 [!] listening account info request on 0.0.0.0:30020
 ```
 
-The token is now saved in `rootfs/data/data/com.apple.android.music/files/MUSIC_TOKEN`. You only need to log in once.
+Your sign-in is now saved in `rootfs/data/data/com.apple.android.music/files/MUSIC_TOKEN`. You only need to log in once.
 
 Press `Ctrl+C` to stop the server.
 
@@ -160,13 +161,13 @@ The service will now auto-start on boot.
 
 ## Step 4: Configure MeedyaDL / gamdl
 
-In MeedyaDL settings or your gamdl config file, set:
+In MeedyaDL, open **Settings > Advanced > Wrapper** and set:
 
 | Setting | Value |
 |---------|-------|
 | `use_wrapper` | `true` |
 | `wrapper_account_url` | `http://127.0.0.1:30020` |
-| `wrapper_decrypt_ip` | `127.0.0.1:10020` |
+| `wrapper_decrypt_ip` | Leave blank. MeedyaDL works it out from the wrapper address (`127.0.0.1:10020` for a local wrapper). |
 
 If Wrapper is running on a different machine on your network, replace `127.0.0.1` with that machine's IP address.
 
@@ -234,11 +235,11 @@ The `wrapper` binary and `rootfs/` directory will be in the parent directory.
 - Check firewall: `sudo ufw allow 10020 && sudo ufw allow 20020 && sudo ufw allow 30020`
 
 ### Wrapper exits immediately
-- Check if the MUSIC_TOKEN exists: `ls ~/wrapper/rootfs/data/data/com.apple.android.music/files/MUSIC_TOKEN`
+- Check the saved sign-in file exists: `ls ~/wrapper/rootfs/data/data/com.apple.android.music/files/MUSIC_TOKEN`
 - If missing, complete the login step first
 
-### Token expired
-- Delete the token and re-login:
+### Sign-in expired
+- Delete the saved sign-in and log in again:
   ```bash
   rm ~/wrapper/rootfs/data/data/com.apple.android.music/files/MUSIC_TOKEN
   ./wrapper -L "your_email:your_password" -H 0.0.0.0

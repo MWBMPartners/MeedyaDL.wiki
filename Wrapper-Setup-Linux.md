@@ -6,7 +6,9 @@
 
 ## Overview
 
-[Wrapper](https://github.com/WorldObservationLog/wrapper) is a tool that enables downloading Apple Music songs in lossless codecs (ALAC, etc.) without API limitations. It runs as a local server that [MeedyaDL](https://github.com/MWBMPartners/MeedyaDL) / gamdl connects to.
+[Wrapper](https://github.com/WorldObservationLog/wrapper) is an optional extra program that lets MeedyaDL sign in to Apple Music without your cookies file, and gives access to lossless (ALAC) downloads. **Most people do not need it.** It runs as a local server that [MeedyaDL](https://github.com/MWBMPartners/MeedyaDL) connects to.
+
+> **Which wrapper?** This guide covers the original wrapper, used with GAMDL 3.0 to 3.5. With GAMDL 3.6 or newer, MeedyaDL uses the newer [wrapper-v2](https://github.com/glomatico/wrapper-v2), which has its own instructions. The in-app Help page **Wrapper Authentication** explains which fields apply to your version.
 
 Linux is Wrapper's native platform. You can run it directly with a prebuilt binary, or use Docker for isolation and easier management.
 
@@ -246,13 +248,13 @@ sudo systemctl status wrapper
 
 ## Configure MeedyaDL / gamdl
 
-In MeedyaDL settings or gamdl config, set:
+In MeedyaDL, open **Settings > Advanced > Wrapper** and set:
 
 | Setting | Value |
 |---------|-------|
 | `use_wrapper` | `true` |
 | `wrapper_account_url` | `http://127.0.0.1:30020` |
-| `wrapper_decrypt_ip` | `127.0.0.1:10020` |
+| `wrapper_decrypt_ip` | Leave blank. MeedyaDL works it out from the wrapper address (`127.0.0.1:10020` for a local wrapper). |
 
 ## Command-Line Reference
 
@@ -298,8 +300,8 @@ In MeedyaDL settings or gamdl config, set:
 - Always use the arm64 release or build from the arm64 branch
 - Never use `--platform linux/amd64` on Raspberry Pi
 
-### Token Expired
-- Delete the token and re-login:
+### Sign-in Expired
+- Delete the saved sign-in and log in again:
   ```bash
   rm ~/wrapper-docker/rootfs/data/data/com.apple.android.music/files/MUSIC_TOKEN
   # or for native:

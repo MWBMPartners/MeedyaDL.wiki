@@ -6,7 +6,9 @@
 
 ## Overview
 
-[Wrapper](https://github.com/WorldObservationLog/wrapper) is a tool that enables downloading Apple Music songs in lossless codecs (ALAC, etc.) without API limitations. It runs as a local server that [MeedyaDL](https://github.com/MWBMPartners/MeedyaDL) / gamdl connects to.
+[Wrapper](https://github.com/WorldObservationLog/wrapper) is an optional extra program that lets MeedyaDL sign in to Apple Music without your cookies file, and gives access to lossless (ALAC) downloads. **Most people do not need it.** It runs as a local server that [MeedyaDL](https://github.com/MWBMPartners/MeedyaDL) connects to.
+
+> **Which wrapper?** This guide covers the original wrapper, used with GAMDL 3.0 to 3.5. With GAMDL 3.6 or newer, MeedyaDL uses the newer [wrapper-v2](https://github.com/glomatico/wrapper-v2), which has its own instructions. The in-app Help page **Wrapper Authentication** explains which fields apply to your version.
 
 Wrapper only runs on Linux. On macOS, we use Docker to run it inside a Linux container. The Docker image is built natively for arm64 (Apple Silicon) from source, so there is no emulation penalty.
 
@@ -108,7 +110,7 @@ set -e
 MUSIC_TOKEN_PATH="/app/rootfs/data/data/com.apple.android.music/files/MUSIC_TOKEN"
 
 if [ ! -f "$MUSIC_TOKEN_PATH" ]; then
-  echo "Login required: MUSIC_TOKEN not found."
+  echo "Login required: sign-in file not found."
   if [ -z "${USERNAME}" ] || [ -z "${PASSWORD}" ]; then
     echo "Error: USERNAME and PASSWORD environment variables must be set when MUSIC_TOKEN is missing." >&2
     exit 1
@@ -193,13 +195,12 @@ You should see output like:
 ```
 [+] account info cached successfully
 [+] StoreFront ID: 143444-2,31
-[+] Music-Token: AozLzN1LkWGJps...
 [!] listening m3u8 request on 0.0.0.0:20020
 [!] listening 0.0.0.0:10020
 [!] listening account info request on 0.0.0.0:30020
 ```
 
-Press `Ctrl+C` to stop the container. The login token is saved to disk and will persist.
+Press `Ctrl+C` to stop the container. Your sign-in is saved to disk and will persist.
 
 ## Step 7: Start Wrapper Permanently
 
@@ -212,13 +213,13 @@ Wrapper is now running in the background and will auto-restart if Docker is runn
 
 ## Step 8: Configure MeedyaDL / gamdl
 
-In MeedyaDL settings or gamdl config, set:
+In MeedyaDL, open **Settings > Advanced > Wrapper** and set:
 
 | Setting | Value |
 |---------|-------|
 | `use_wrapper` | `true` |
 | `wrapper_account_url` | `http://127.0.0.1:30020` |
-| `wrapper_decrypt_ip` | `127.0.0.1:10020` |
+| `wrapper_decrypt_ip` | Leave blank. MeedyaDL works it out from the wrapper address (`127.0.0.1:10020` for a local wrapper). |
 
 Click **Test Connection** to verify.
 
@@ -250,7 +251,7 @@ The chain is: **Mac boots -> Docker Desktop starts -> Wrapper container starts**
 - Check logs: `docker compose logs` from `~/wrapper-docker/`
 - Ensure ports 10020, 20020, 30020 are not used by other apps
 
-### "MUSIC_TOKEN not found" on startup
+### "sign-in file not found" on startup
 - You need to complete the login step (Step 6) first
 - Re-run the interactive login command
 
@@ -259,8 +260,8 @@ The chain is: **Mac boots -> Docker Desktop starts -> Wrapper container starts**
 - Have the second terminal ready before starting the login
 - Write the code to the host path: `~/wrapper-docker/rootfs/data/data/com.apple.android.music/files/2fa.txt`
 
-### Token expired
-- Delete the token and re-login:
+### Sign-in expired
+- Delete the saved sign-in and log in again:
   ```bash
   rm ~/wrapper-docker/rootfs/data/data/com.apple.android.music/files/MUSIC_TOKEN
   ```

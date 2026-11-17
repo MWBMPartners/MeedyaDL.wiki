@@ -6,7 +6,9 @@
 
 ## Overview
 
-[Wrapper](https://github.com/WorldObservationLog/wrapper) is a tool that enables downloading Apple Music songs in lossless codecs (ALAC, etc.) without API limitations. It runs as a local server that [MeedyaDL](https://github.com/MWBMPartners/MeedyaDL) / gamdl connects to.
+[Wrapper](https://github.com/WorldObservationLog/wrapper) is an optional extra program that lets MeedyaDL sign in to Apple Music without your cookies file, and gives access to lossless (ALAC) downloads. **Most people do not need it.** It runs as a local server that [MeedyaDL](https://github.com/MWBMPartners/MeedyaDL) connects to.
+
+> **Which wrapper?** This guide covers the original wrapper, used with GAMDL 3.0 to 3.5. With GAMDL 3.6 or newer, MeedyaDL uses the newer [wrapper-v2](https://github.com/glomatico/wrapper-v2), which has its own instructions. The in-app Help page **Wrapper Authentication** explains which fields apply to your version.
 
 Wrapper only runs on Linux. On Windows, we use Docker Desktop with the WSL 2 backend to run it inside a Linux container. On x86_64 Windows hardware, the container runs natively with no emulation penalty.
 
@@ -126,13 +128,12 @@ You should see:
 ```
 [+] account info cached successfully
 [+] StoreFront ID: 143444-2,31
-[+] Music-Token: AozLzN1LkWGJps...
 [!] listening m3u8 request on 0.0.0.0:20020
 [!] listening 0.0.0.0:10020
 [!] listening account info request on 0.0.0.0:30020
 ```
 
-Press `Ctrl+C` to stop the container. The login token is saved.
+Press `Ctrl+C` to stop the container. Your sign-in is saved.
 
 ## Step 6: Start Wrapper Permanently
 
@@ -145,13 +146,13 @@ Wrapper is now running in the background.
 
 ## Step 7: Configure MeedyaDL / gamdl
 
-In MeedyaDL settings or gamdl config, set:
+In MeedyaDL, open **Settings > Advanced > Wrapper** and set:
 
 | Setting | Value |
 |---------|-------|
 | `use_wrapper` | `true` |
 | `wrapper_account_url` | `http://127.0.0.1:30020` |
-| `wrapper_decrypt_ip` | `127.0.0.1:10020` |
+| `wrapper_decrypt_ip` | Leave blank. MeedyaDL works it out from the wrapper address (`127.0.0.1:10020` for a local wrapper). |
 
 Click **Test Connection** to verify.
 
@@ -184,7 +185,7 @@ The chain is: **Windows boots -> Docker Desktop starts -> Wrapper container star
 - Ensure ports 10020, 20020, 30020 are not used by other apps
 - On Windows, `localhost` port forwarding from WSL 2 is automatic, but check Windows Firewall if external access is needed
 
-### "MUSIC_TOKEN not found" on startup
+### "sign-in file not found" on startup
 - You need to complete the login step (Step 5) first
 
 ### 2FA code timeout
@@ -192,8 +193,8 @@ The chain is: **Windows boots -> Docker Desktop starts -> Wrapper container star
 - Have the second terminal ready before starting the login
 - Write the code to the host path: `rootfs\data\data\com.apple.android.music\files\2fa.txt`
 
-### Token expired
-- Delete the token and re-login:
+### Sign-in expired
+- Delete the saved sign-in and log in again:
   ```powershell
   del $HOME\wrapper-docker\rootfs\data\data\com.apple.android.music\files\MUSIC_TOKEN
   ```
